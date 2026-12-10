@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build-docs:
@@ -40,6 +41,15 @@ jobs:
           path: great-docs/_site
           include-hidden-files: true
 
+      # Upload the Pages artifact here, not in publish-docs: deploying seconds
+      # after an upload in the same job sometimes finds no artifact yet.
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: great-docs/_site
+          include-hidden-files: true
+
       - name: Upload build timings
         uses: actions/upload-artifact@v7
         with:
@@ -58,17 +68,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: docs-html
-          path: great-docs/_site
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: great-docs/_site
-          include-hidden-files: true
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
