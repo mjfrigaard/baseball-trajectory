@@ -21,6 +21,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest",
+    "pytest-cov",
+    "radon",
     "ruff",
 ]
 docs = [
